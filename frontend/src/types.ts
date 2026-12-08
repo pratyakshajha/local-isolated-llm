@@ -1,9 +1,17 @@
 export type ChatRole = "user" | "assistant" | "error";
 
+export interface Attachment {
+  kind: "image" | "audio" | "video";
+  name: string;
+  url: string;
+  file?: File;
+}
+
 export interface ChatMessage {
   id: string;
   role: ChatRole;
   content: string;
+  attachments?: Attachment[];
 }
 
 export type ConnectionState = "connecting" | "connected" | "disconnected";
@@ -13,6 +21,9 @@ export interface ModelOption {
   name: string;
   runtime: string;
   supports_chat: boolean;
+  supports_images: boolean;
+  supports_audio: boolean;
+  supports_video: boolean;
   active: boolean;
 }
 

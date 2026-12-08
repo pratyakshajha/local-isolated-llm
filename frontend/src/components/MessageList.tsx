@@ -75,7 +75,16 @@ export function MessageList({ messages, isGenerating, modelName, onSuggestion }:
                     {message.content}
                   </ReactMarkdown>
                 ) : (
-                  <p>{message.content}</p>
+                  <>
+                    {message.attachments?.map((item, index) =>
+                      item.kind === "image" ? (
+                        <img className="message-image" key={index} src={item.url} alt={`Attachment ${index + 1}`} />
+                      ) : (
+                        <audio key={index} controls src={item.url} aria-label={`Audio attachment ${index + 1}`} />
+                      )
+                    )}
+                    <p>{message.content}</p>
+                  </>
                 )}
                 {isGenerating && hasAssistantMessage && message.id === lastMessage.id && (
                   <div className="thinking-indicator" role="status" aria-label="Assistant is responding">

@@ -113,14 +113,27 @@ export function CachedModelsList({
   models,
   activeModelId,
   onSelectModel,
+  imagesOnly = false,
+  audioOnly = false,
 }: {
   models: ModelOption[];
   activeModelId: string;
   onSelectModel: (modelId: string) => void;
+  imagesOnly?: boolean;
+  audioOnly?: boolean;
 }) {
-  const chatModels = models.filter((model) => model.supports_chat);
+  const chatModels = models.filter(
+    (model) =>
+      model.supports_chat &&
+      (!imagesOnly || model.supports_images) &&
+      (!audioOnly || model.supports_audio)
+  );
   if (chatModels.length === 0) {
-    return <p className="hardware-fit-status">No downloaded chat models yet.</p>;
+    return (
+      <p className="hardware-fit-status">
+        {imagesOnly || audioOnly ? "No downloaded models accept the selected inputs." : "No downloaded chat models yet."}
+      </p>
+    );
   }
 
   return (
@@ -163,6 +176,8 @@ export function HardwareFit({
   const [activeTab, setActiveTab] = useState<"device" | "find">("device");
   const [fit, setFit] = useState<ModelFitResponse | null>(null);
   const [cachedModels, setCachedModels] = useState<ModelOption[]>([]);
+  const [imagesOnly, setImagesOnly] = useState(false);
+  const [audioOnly, setAudioOnly] = useState(false);
   const [gpuInput, setGpuInput] = useState("");
   const [ramInput, setRamInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -328,11 +343,23 @@ export function HardwareFit({
               {isLoadingCached && <p className="hardware-fit-status" role="status">Checking downloaded models…</p>}
               {cachedError && <p className="hardware-fit-error" role="alert">{cachedError}</p>}
               {!isLoadingCached && !cachedError && (
-                <CachedModelsList
-                  models={cachedModels}
-                  activeModelId={activeModelId}
-                  onSelectModel={onSelectModel}
-                />
+                <>
+                  <label className="hardware-fit-filter">
+                    <input type="checkbox" checked={imagesOnly} onChange={(event) => setImagesOnly(event.target.checked)} />
+                    Image input only
+                  </label>
+                  <label className="hardware-fit-filter">
+                    <input type="checkbox" checked={audioOnly} onChange={(event) => setAudioOnly(event.target.checked)} />
+                    Audio input only
+                  </label>
+                  <CachedModelsList
+                    models={cachedModels}
+                    activeModelId={activeModelId}
+                    onSelectModel={onSelectModel}
+                    imagesOnly={imagesOnly}
+                    audioOnly={audioOnly}
+                  />
+                </>
               )}
             </div>
           )}

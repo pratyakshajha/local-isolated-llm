@@ -124,6 +124,8 @@ export default function App() {
           disabled={connection !== "connected" || isSwitchingModel}
           isCancelling={isCancelling}
           isGenerating={isGenerating}
+          supportsImages={models.some((model) => model.id === activeModel && model.supports_images)}
+          supportsAudio={models.some((model) => model.id === activeModel && model.supports_audio)}
           onSend={sendMessage}
           onStop={cancelGeneration}
         />

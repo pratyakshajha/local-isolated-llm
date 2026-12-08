@@ -53,6 +53,8 @@ const cachedModels: ModelOption[] = [
     name: "Qwen 3B",
     runtime: "transformers",
     supports_chat: true,
+    supports_images: false,
+    supports_audio: false,
     active: false,
   },
   {
@@ -60,6 +62,8 @@ const cachedModels: ModelOption[] = [
     name: "CodeGemma",
     runtime: "transformers",
     supports_chat: false,
+    supports_images: false,
+    supports_audio: false,
     active: false,
   },
   {
@@ -67,6 +71,8 @@ const cachedModels: ModelOption[] = [
     name: "Qwen 7B",
     runtime: "transformers",
     supports_chat: true,
+    supports_images: true,
+    supports_audio: false,
     active: false,
   },
 ];

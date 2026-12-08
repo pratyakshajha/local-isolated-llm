@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { responseError } from "../lib/api";
 import { readChatCompletionStream } from "../lib/chatCompletion";
-import type { ChatMessage, ConnectionState } from "../types";
+import type { Attachment, ChatMessage, ChatRole, ConnectionState } from "../types";
+
+function attachmentPart(attachment: Attachment) {
+  if (attachment.kind === "image") return { type: "image_url", image_url: { url: attachment.url } };
+  const data = attachment.url.slice(attachment.url.indexOf(",") + 1);
+  return { type: "input_audio", input_audio: { data, format: "wav" } };
+}
 
 function makeMessage(role: ChatMessage["role"], content: string): ChatMessage {
   return {
@@ -38,15 +44,21 @@ export function useChat(modelId: string, modelName = "Local model") {
     };
   }, [connectionKey]);
 
-  const sendMessage = useCallback((content: string): boolean => {
+  const sendMessage = useCallback((content: string, attachments: Attachment[] = []): boolean => {
     const message = content.trim();
-    if (!message || !modelId || controllerRef.current) return false;
+    if ((!message && attachments.length === 0) || !modelId || controllerRef.current) return false;
 
-    const conversation = messagesRef.current
+    const conversation: Array<{ role: ChatRole; content: string | object[] }> = messagesRef.current
       .filter((item) => item.role !== "error")
       .map(({ role, content: text }) => ({ role, content: text }));
-    conversation.push({ role: "user", content: message });
-    const userMessage = makeMessage("user", message);
+    const userContent = attachments.length
+      ? [
+          { type: "text", text: message },
+          ...attachments.map(attachmentPart)
+        ]
+      : message;
+    conversation.push({ role: "user", content: userContent });
+    const userMessage = { ...makeMessage("user", message), attachments };
     messagesRef.current = [...messagesRef.current, userMessage];
     setMessages(messagesRef.current);
     setIsGenerating(true);
